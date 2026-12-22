@@ -1,561 +1,471 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import { useEffect, useState } from "react";
 import {
   Github,
   Linkedin,
   Mail,
-  Code2,
-  Rocket,
-  Zap,
-  Star,
-  ArrowRight,
+  ArrowUpRight,
+  MapPin,
+  Download,
 } from "lucide-react";
+import {
+  SiReact,
+  SiJavascript,
+  SiTypescript,
+  SiNodedotjs,
+  SiMongodb,
+  SiAngular,
+  SiWhatsapp,
+} from "react-icons/si";
 import "./my-portfolio.css";
 
+const PHOTO = "/profile.jpg";
+const EMAIL = "ppranayarout@gmail.com";
+const GH = "https://github.com/Ppranayarout";
+const LI = "https://www.linkedin.com/in/priyadarshi-pranaya-rout-04b7082a0";
+const repo = (r) => `${GH}/${r}`;
+
+const best = [
+  {
+    n: "01",
+    title: "Civix",
+    short: "Civic issue reporting platform",
+    lang: "JavaScript",
+    text: "MERN civic issue reporting platform. Citizens submit public grievances online; an admin dashboard lets authorities review, verify, update and resolve them.",
+    tech: ["React", "Node.js", "Express", "MongoDB"],
+    repo: "Civix-Digital-Civic-Engagement-Petition-Platform",
+  },
+  {
+    n: "02",
+    title: "Smartphone Finder",
+    short: "Phone comparison tool",
+    lang: "JavaScript",
+    text: "Phone compatibility checker with comparison logic, spec filtering and Express + MongoDB backend APIs.",
+    tech: ["React", "Express", "MongoDB"],
+    repo: "smartphone-finder",
+  },
+  {
+    n: "03",
+    title: "Squeeze",
+    short: "PDF tools app, like iLovePDF",
+    lang: "TypeScript",
+    text: "PDF tools web app in the style of iLovePDF.",
+    tech: ["TypeScript", "PDF tools"],
+    repo: "Squeeze",
+  },
+];
+const more = [
+  [
+    "Voyage AI Planner",
+    "AI-assisted travel planning app.",
+    "TypeScript",
+    "voyage-ai-planner-",
+  ],
+  [
+    "Career Navigator AI",
+    "AI career guidance app (private).",
+    "TypeScript",
+    null,
+  ],
+  [
+    "Cricket Score App",
+    "Cricket score tracking app.",
+    "JavaScript",
+    "cricket-score-app",
+  ],
+  ["hbplus-fit", "Fitness app.", "TypeScript", "hbplus-fit"],
+  [
+    "ai-partner-LOOP",
+    "AI partner experiment.",
+    "TypeScript",
+    "ai-partner-LOOP",
+  ],
+  ["air-canva", "Design canvas experiment.", "TypeScript", "air-canva"],
+  [
+    "Pokédex",
+    "Pokémon search with live PokéAPI data.",
+    "JavaScript",
+    "pokedex",
+  ],
+  [
+    "auto-mail-and-wpmsg-sender",
+    "Automated mail and WhatsApp sender.",
+    "HTML",
+    "auto-mail-and-wpmsg-sender",
+  ],
+  [
+    "locationtracker-in-fake-ui",
+    "Location tracker UI.",
+    "TypeScript",
+    "locationtracker-in-fake-ui",
+  ],
+  ["birthday-wish", "Birthday wish page.", "TypeScript", "birthday-wish"],
+  [
+    "instagram-login-react",
+    "Instagram login clone.",
+    "JavaScript",
+    "instagram-login-react",
+  ],
+];
+
+const chips = [
+  [SiReact, "React", "#61dafb"],
+  [SiAngular, "Angular", "#dd0031"],
+  [SiNodedotjs, "Node.js", "#68a063"],
+  [SiJavascript, "JavaScript", "#f7df1e"],
+  [SiTypescript, "TypeScript", "#3178c6"],
+  [SiMongodb, "MongoDB", "#47a248"],
+];
+
+const jobs = [
+  [
+    "Apr 2026 – Present",
+    "Ingeni Infosystem Pvt Ltd",
+    "Software Engineer",
+    "Front-end development with JavaScript, building user-friendly interfaces and improving user experience.",
+  ],
+  [
+    "Sep – Nov 2025",
+    "Infosys Springboard",
+    "Virtual Internship 6.0 (React.js)",
+    "Structured training in programming fundamentals and application development, with case-based project simulations and exposure to SDLC practices.",
+  ],
+  [
+    "Jul – Aug 2025",
+    "Glassiersoft Technologies",
+    "Frontend Developer Intern",
+    "Built reusable React components and feature-level routing, integrated REST APIs with HTTP interceptors, and helped debug Node.js and Express APIs in a Git feature-branch workflow.",
+  ],
+  [
+    "Jan – Feb 2025",
+    "Innotech",
+    "Graphic Design Intern",
+    "Created digital and social media visuals and brand-aligned assets.",
+  ],
+];
+const belt = [...best.map((p) => [p.title, p.text, p.lang, p.repo]), ...more];
+const stats = [
+  ["15", "GitHub repos"],
+  ["4", "roles & internships"],
+  ["2026", "B.Tech graduate"],
+  ["3", "certificates & awards"],
+];
+
 export default function Portfolio() {
-  const [scrollY, setScrollY] = useState(0);
-  const [activeCard, setActiveCard] = useState(null);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [visibleSections, setVisibleSections] = useState({});
-  const sectionRefs = useRef({});
-
-  const generateParticles = () => {
-    return [...Array(250)].map(() => ({
-      top: Math.random() * 100,
-      left: Math.random() * 100,
-      delay: Math.random() * 1.5,
-      duration: 8 + Math.random() * 1.2,
-    }));
-  };
-
-  const generateParallaxOrbs = () => {
-    return [...Array(10)].map(() => ({
-      width: 50 + Math.random() * 150,
-      height: 50 + Math.random() * 150,
-      top: Math.random() * 100,
-      left: Math.random() * 100,
-      delay: Math.random() * 5,
-      duration: 5 + Math.random() * 10,
-    }));
-  };
-
-  const particles = useMemo(() => generateParticles(), []);
-  const parallaxOrbs = useMemo(() => generateParallaxOrbs(), []);
-
+  const [photo, setPhoto] = useState(true);
+  const [time, setTime] = useState("");
   useEffect(() => {
-    const handleScroll = () => setScrollY(window.scrollY);
-    const handleMouseMove = (e) => setMousePos({ x: e.clientX, y: e.clientY });
-
-    window.addEventListener("scroll", handleScroll);
-    window.addEventListener("mousemove", handleMouseMove);
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setVisibleSections((prev) => ({
-              ...prev,
-              [entry.target.id]: true,
-            }));
-          }
-        });
-      },
-      { threshold: 0.1 },
-    );
-
-    Object.values(sectionRefs.current).forEach((ref) => {
-      if (ref) observer.observe(ref);
-    });
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("mousemove", handleMouseMove);
-      observer.disconnect();
-    };
+    const tick = () =>
+      setTime(
+        new Date().toLocaleTimeString("en-IN", {
+          timeZone: "Asia/Kolkata",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }),
+      );
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
   }, []);
 
-  const projects = [
-    {
-      title: "WeatherFlow Pro",
-      description:
-        "Real-time weather tracking with beautiful UI, location services, and multi-city support",
-      tech: ["React", "Node.js", "Express", "MongoDB", "Weather API"],
-      gradient: "blue-gradient",
-      icon: "⛅",
-    },
-    {
-      title: "SpecMatch",
-      description:
-        "Smart phone comparison tool with advanced filtering and side-by-side analysis",
-      tech: [
-        "React",
-        "Node.js",
-        "Express",
-        "MongoDB",
-        "React Components",
-        "Data Filtering",
-      ],
-      gradient: "purple-gradient",
-      icon: "📱",
-    },
-    {
-      title: "PokéDex Universe",
-      description:
-        "Interactive Pokémon encyclopedia with smooth animations and search",
-      tech: [
-        "JavaScript",
-        "PokéAPI",
-        "CSS3",
-        "Responsive",
-        "html5",
-        "annimation",
-      ],
-      gradient: "orange-gradient",
-      icon: "🐦‍🔥",
-    },
-  ];
-
-  const skills = [
-    { name: "React ", icon: "⚛️", color: "#3b82f6" },
-    { name: "Node.js ", icon: "🔗", color: "#10b981" },
-    { name: "MongoDB", icon: "🍃", color: "#059669" },
-    { name: "Express", icon: "🚂", color: "#f59e0b" },
-    { name: "JavaScript", icon: "🇯🇸", color: "#eab308" },
-    { name: "HTML5", icon: "📄", color: "#f97316" },
-    { name: "CSS3", icon: "🎨", color: "#ec4899" },
-    { name: "java", icon: "☕", color: "#ef4444" },
-    { name: "Git & GitHub", icon: "👾", color: "#a855f7" },
-  ];
-
-  const experiences = [
-    {
-      company: "Glassersoft Technologies",
-      role: "Angular Developer Intern",
-      period: "Jul - Aug 2025",
-      description:
-        "Developed backend services using Node.js and Express, built and integrated RESTful APIs,and supported frontend applications with efficient data handling and business logic.",
-      color: "blue-exp",
-    },
-    {
-      company: "Infosys Springboard",
-      role: "Virtual Internship - React Developer",
-      period: "Sep - Nov 2025",
-      description:
-        "Built modular React applications, developed responsive user interfaces using hooks and state management, and implemented frontend logic to simulate real-world application behavior.",
-      color: "purple-exp",
-    },
-    {
-      company: "Innotech",
-      role: "Graphic Design Intern",
-      period: "Jan - Feb 2025",
-      description:
-        "Built digital creatives and social media visuals, collaborated with design and development teams, and delivered brand-aligned graphic assets for multiple platforms.",
-      color: "orange-exp",
-    },
-  ];
+  useEffect(() => {
+    const els = [...document.querySelectorAll(".reveal")];
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      els.forEach((e) => e.classList.add("in"));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (list) =>
+        list.forEach((e) => e.target.classList.toggle("in", e.isIntersecting)),
+      { threshold: 0.1, rootMargin: "0px 0px -6% 0px" },
+    );
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <div className="portfolio-container">
-      {/* Animated Background */}
-      <div className="animated-background">
-        <div className="floating-orb orb-1" />
-        <div className="floating-orb orb-2" />
-        <div className="floating-orb orb-3" />
+    <div className="page">
+      <div className="screen">
+        <nav className="nav">
+          <a href="#top" className="logo">
+            {photo ? (
+              <img className="avatar" src={PHOTO} alt="" />
+            ) : (
+              <span>[P]</span>
+            )}
+            <b>
+              PRIYADARSHI<small>— Software Engineer</small>
+            </b>
+          </a>
+          <div className="pill">
+            {["About", "Projects", "Experience", "Education", "Contact"].map(
+              (n) => (
+                <a key={n} href={`#${n.toLowerCase()}`}>
+                  {n}
+                </a>
+              ),
+            )}
+          </div>
+          <div className="nav-r">
+            <small>Bhubaneswar, IN • {time} IST</small>
+            <a href={`mailto:${EMAIL}`} className="btn grad">
+              Connect <ArrowUpRight size={16} />
+            </a>
+          </div>
+        </nav>
 
-        {particles.map((particle, i) => {
-          const particleX = (particle.left / 100) * window.innerWidth;
-          const particleY = (particle.top / 100) * window.innerHeight;
-          const distance = Math.sqrt(
-            Math.pow(particleX - mousePos.x, 2) +
-              Math.pow(particleY - mousePos.y, 2),
-          );
-          const moveDistance = (Math.max(0, 100 - distance) / 100) * 30;
-          const angle = Math.atan2(
-            particleY - mousePos.y,
-            particleX - mousePos.x,
-          );
-          const offsetX = Math.cos(angle) * moveDistance;
-          const offsetY = Math.sin(angle) * moveDistance;
+        <header id="top" className="hero">
+          <div>
+            <span className="eyebrow">
+              ✦ Front-end &amp; MERN stack developer
+            </span>
+            <h1>
+              PRIYADARSHI
+              <br />
+              <span className="g">PRANAYA ROUT</span>
+            </h1>
+            <p className="lead">
+              Software engineer skilled in JavaScript, React and the MERN stack.
+              Turning ideas and backend logic into clean, user-friendly digital
+              products.
+            </p>
+            <div className="actions">
+              <a href="#projects" className="btn grad glow">
+                Explore Work <ArrowUpRight size={16} />
+              </a>
+              <a href="#contact" className="btn ghost">
+                Get in touch <ArrowUpRight size={16} />
+              </a>
+            </div>
+            <ul className="chips">
+              {chips.map(([I, n, c]) => (
+                <li key={n}>
+                  <I color={c} size={16} />
+                  {n}
+                </li>
+              ))}
+            </ul>
+            <pre className="term">
+              <span>~ priyadarshi %</span> <b>npx whoami --live</b>
+              {"\n"}
+              <em>✓</em> <i>Core Stack:</i> React • Node • Express • MongoDB
+              {"\n"}
+              <em>✓</em> <i>Experience:</i> Software Engineer • 3 internships •
+              15 repos
+            </pre>
+          </div>
 
-          return (
-            <div
-              key={i}
-              className="particle"
-              style={{
-                top: `${particle.top}%`,
-                left: `${particle.left}%`,
-                animationDelay: `${particle.delay}s`,
-                animationDuration: `${particle.duration}s`,
-                transform: `translate(calc(${offsetX}px + var(--float-x, 0px)), calc(${offsetY}px + var(--float-y, 0px))) scale(var(--particle-scale, 1))`,
-                transition: "transform 0.1s ease-out",
-              }}
-            />
-          );
-        })}
+          <div className="portrait">
+            <div className="layer l1" />
+            <div className="layer l2" />
+            <div className="frame">
+              {photo ? (
+                <img
+                  src={PHOTO}
+                  alt="Priyadarshi Pranaya Rout"
+                  onError={() => setPhoto(false)}
+                />
+              ) : (
+                <span>Add public/profile.jpg</span>
+              )}
+            </div>
+            <span className="float f1">
+              <MapPin size={11} />
+              Bhubaneswar
+            </span>
+            <span className="float f2">Software Engineer</span>
+            <span className="float f3">Ingeni Infosystem</span>
+          </div>
+        </header>
+
+        <section className="bento">
+          <div className="box">
+            <h4>Contributions &amp; impact</h4>
+            <dl className="stats">
+              {stats.map(([n, l]) => (
+                <div key={l}>
+                  <dt>{n}</dt>
+                  <dd>{l}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="socials">
+              <a href={GH} target="_blank" rel="noreferrer" aria-label="GitHub">
+                <Github size={17} />
+              </a>
+              <a
+                href={LI}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="LinkedIn"
+              >
+                <Linkedin size={17} />
+              </a>
+              <a href={`mailto:${EMAIL}`} aria-label="Email">
+                <Mail size={17} />
+              </a>
+            </div>
+          </div>
+        </section>
       </div>
 
-      {/* Navigation */}
-      <nav className="navbar">
-        <div className="nav-content">
-          <div className="logo-container">
-            <div className="logo-box">P</div>
-            <span className="logo-text">PRIYADARSHI PRANAYA ROUT</span>
-          </div>
-          <div className="nav-links">
-            <a href="#work" className="nav-link">
-              Work
-            </a>
-            <a href="#skills" className="nav-link">
-              Skills
-            </a>
-            <a href="#experiences" className="nav-link">
-              Experience
-            </a>
-            <a href="#contact" className="nav-btn">
-              Contact
-            </a>
-          </div>
-        </div>
-      </nav>
-
-      {/* Hero Section */}
-      <section className="hero-section">
-        <div
-          className="parallax-bg"
-          style={{ transform: `translateY(${scrollY * 0.5}px)` }}
-        >
-          {parallaxOrbs.map((orb, i) => (
-            <div
-              key={i}
-              className="parallax-orb"
-              style={{
-                width: `${orb.width}px`,
-                height: `${orb.height}px`,
-                top: `${orb.top}%`,
-                left: `${orb.left}%`,
-                animationDelay: `${orb.delay}s`,
-                animationDuration: `${orb.duration}s`,
-              }}
-            />
-          ))}
-        </div>
-
-        <div className="hero-content">
-          <div className="hero-badge animate-fade-in">
-            <span className="badge-text">✨ Full Stack Developer</span>
-          </div>
-
-          <h1 className="hero-title">
-            <div className="title-line">
-              <div className="animate-slide-up">Hi, I'm </div>
-            </div>
-            <div className="title-line">
-              <span className="name-gradient animate-slide-up delay-1">
-                Priyadarshi Pranaya Rout
-              </span>
-            </div>
-            <br />
-            <div className="title-line">
-              <span className="subtitle animate-slide-up delay-2">
-                I Build Amazing
-              </span>
-            </div>
-            <div className="title-line">
-              <span className="shimmer-text animate-slide-up delay-3">
-                Web applications using modern technologies.
-              </span>
-            </div>
-          </h1>
-
-          <p
-            className="hero-description animate-fade-in-delayed"
-            style={{ transform: `translateY(${scrollY * 0.1}px)` }}
-          >
-            Crafting performant and user-focused web applications using React,
-            Node.js, using modern web technologies and clean, maintainable code.
-          </p>
-
-          <div className="hero-buttons animate-fade-in-more-delayed">
-            <a href="#work" className="btn-primary">
-              View My Work
-              <ArrowRight className="btn-icon" />
-            </a>
-            <a href="#contact" className="btn-secondary">
-              Get In Touch
-            </a>
-          </div>
-
-          <div className="social-links animate-fade-in-more-delayed">
-            <a
-              href="https://github.com/Ppranayarout"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="social-icon"
-            >
-              <Github size={20} />
-            </a>
-            <a
-              href="https://linkedin.com/in/priyadarshi-pranaya-rout-04b7082a0"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="social-icon"
-            >
-              <Linkedin size={20} />
-            </a>
-            <a
-              href="mailto:priyadarshi.pranaya.rout@gmail.com"
-              className="social-icon"
-            >
-              <Mail size={20} />
-            </a>
-          </div>
-        </div>
-
-        <div className="scroll-indicator">
-          <div className="scroll-mouse">
-            <div className="scroll-wheel" />
-          </div>
-        </div>
-      </section>
-
-      {/* Projects Section */}
-      <section
-        id="work"
-        ref={(el) => (sectionRefs.current.work = el)}
-        className="section projects-section"
-      >
-        <div className="container">
-          <div
-            className={`section-header ${visibleSections.work ? "visible" : ""}`}
-          >
-            <h2 className="section-title">
-              Featured <span className="gradient-text">Projects</span>
-            </h2>
-            <p className="section-subtitle">Some of my recent works</p>
-          </div>
-
-          <div className="projects-grid">
-            {projects.map((project, idx) => (
-              <div
-                key={idx}
-                className={`project-card ${visibleSections.work ? "visible" : ""}`}
-                style={{
-                  transitionDelay: `${idx * 0.2}s`,
-                  transform:
-                    activeCard === idx
-                      ? `perspective(1000px) rotateX(${(mousePos.y - window.innerHeight / 2) * 0.01}deg) rotateY(${(mousePos.x - window.innerWidth / 2) * -0.01}deg) scale(1.05)`
-                      : "perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)",
-                }}
-                onMouseEnter={() => setActiveCard(idx)}
-                onMouseLeave={() => setActiveCard(null)}
-              >
-                <div className={`project-gradient ${project.gradient}`} />
-                <div
-                  className={`project-shine ${activeCard === idx ? "active" : ""}`}
-                />
-
-                <div className="project-icon">{project.icon}</div>
-
-                <h3 className="project-title">{project.title}</h3>
-
-                <p className="project-description">{project.description}</p>
-
-                <div className="project-tech">
-                  {project.tech.map((tech, i) => (
-                    <span key={i} className="tech-tag">
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-
-                <div
-                  className={`project-link ${activeCard === idx ? "visible" : ""}`}
-                >
-                  View Project
-                  <ArrowRight className="link-arrow" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Skills Section */}
-      <section
-        id="skills"
-        ref={(el) => (sectionRefs.current.skills = el)}
-        className="section skills-section"
-      >
-        <div className="container">
-          <div
-            className={`section-header ${visibleSections.skills ? "visible" : ""}`}
-          >
-            <h2 className="section-title">
-              Technical <span className="gradient-text">Skills</span>
-            </h2>
-            <p className="section-subtitle">Technologies i work with</p>
-          </div>
-
-          <div className="skills-grid">
-            {skills.map((skill, idx) => (
-              <div
-                key={idx}
-                className={`skill-card ${visibleSections.skills ? "visible" : ""}`}
-                style={{
-                  transitionDelay: `${idx * 0.1}s`,
-                  borderColor: skill.color,
-                  boxShadow: `0 0 20px ${skill.color}40`,
-                }}
-              >
-                <div className="skill-header">
-                  <span className="skill-icon" style={{ color: skill.color }}>
-                    {skill.icon}
-                  </span>
-
-                  <h3 className="skill-name" style={{ color: skill.color }}>
-                    {skill.name}
-                  </h3>
-
-                  <div />
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="stats-grid">
-            <div className="stat-card">
-              <div className="stat-icon">
-                <Code2 size={32} />
-              </div>
-              <div className="stat-number">10+</div>
-              <div className="stat-label">Projects Built</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-icon">
-                <Rocket size={32} />
-              </div>
-              <div className="stat-number">3+</div>
-              <div className="stat-label">Internships</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-icon">
-                <Star size={32} />
-              </div>
-              <div className="stat-number">5+</div>
-              <div className="stat-label">Certifications</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Experience Section */}
-      <section
-        id="experiences"
-        ref={(el) => (sectionRefs.current.experiences = el)}
-        className="section experience-section"
-      >
-        <div className="container">
-          <div
-            className={`section-header ${visibleSections.experiences ? "visible" : ""}`}
-          >
-            <h2 className="section-title">
-              Work <span className="gradient-text">Experience</span>
-            </h2>
-            <p className="section-subtitle">My professional journey</p>
-          </div>
-
-          <div className="experience-list">
-            {experiences.map((exp, idx) => (
-              <div key={idx} className={`experience-card ${exp.color}`}>
-                <div className="exp-overlay" />
-
-                <div className="exp-header">
-                  <div className="exp-info">
-                    <h3 className="exp-company">{exp.company}</h3>
-                    <p className="exp-role">{exp.role}</p>
-                  </div>
-                  <span className="exp-period">{exp.period}</span>
-                </div>
-
-                <p className="exp-description">{exp.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Contact Section */}
-      <section id="contact" className="section contact-section">
-        <div className="container-small">
-          <div className="contact-content">
-            <h2 className="contact-title">
-              Let's Work <span className="gradient-text">Together</span>
-            </h2>
-            <p className="contact-subtitle">
-              Have a project in mind? Let's create something amazing!
+      <section id="about">
+        <h2 className="reveal" data-from="l">
+          About <span className="g">me</span>
+        </h2>
+        <div className="grid2">
+          <div className="box about reveal" data-from="l">
+            <p>
+              I’m Priyadarshi, a software engineer from Bhubaneswar, Odisha. I
+              graduated with a B.Tech in Computer Science from Gandhi
+              Engineering College and now work as a Software Engineer at Ingeni
+              Infosystem, focusing on front-end development and JavaScript.
+            </p>
+            <p>
+              I enjoy building user-friendly interfaces and full-stack MERN
+              apps, and shaping technical solutions around what teams and users
+              really need. Along the way I’ve done internships in React and
+              front-end development, and won the Human-AI Collaboration event at
+              my college TechFest.
             </p>
           </div>
-
-          <div className="contact-card">
-            <div className="contact-info">
-              <div className="contact-item">
-                <Mail className="contact-icon" />
-                <a
-                  href="mailto:ppranayarout@gmail.com"
-                  className="contact-link"
-                >
-                  ppranayarout@gmail.com
-                </a>
+          <dl className="box facts reveal" data-from="r">
+            {[
+              ["Based in", "Bhubaneswar, Odisha"],
+              ["Role", "Software Engineer, Ingeni Infosystem"],
+              ["Education", "B.Tech CSE, GEC (2026)"],
+              ["Focus", "Front-end & MERN stack"],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
               </div>
+            ))}
+          </dl>
+        </div>
+      </section>
 
-              <div className="contact-details">
-                📍 Bhubaneswar, Odisha | 📞+91 7894843957
-              </div>
+      <section id="projects">
+        <h2 className="reveal" data-from="l">
+          All <span className="g">projects</span>
+        </h2>
+        <div className="belt reveal" data-from="u">
+          <div className="track">
+            {[0, 1].map((copy) =>
+              belt.map(([t, d, l, r]) => {
+                const Tag = r ? "a" : "div";
+                return (
+                  <Tag
+                    key={copy + t}
+                    aria-hidden={copy ? "true" : undefined}
+                    tabIndex={copy ? -1 : undefined}
+                    {...(r
+                      ? { href: repo(r), target: "_blank", rel: "noreferrer" }
+                      : {})}
+                    className="box mini"
+                  >
+                    <b>{t}</b>
+                    <p>{d}</p>
+                    <small>
+                      {l}
+                      {r ? " ↗" : ""}
+                    </small>
+                  </Tag>
+                );
+              }),
+            )}
+          </div>
+        </div>
+        <a
+          href={`${GH}?tab=repositories`}
+          target="_blank"
+          rel="noreferrer"
+          className="btn ghost all"
+        >
+          See all repositories <ArrowUpRight size={16} />
+        </a>
+      </section>
 
-              <div className="contact-cta">
-                <a
-                  href="mailto:priyadarshi.pranaya.rout@gmail.com"
-                  className="btn-large"
-                >
-                  Send Message
-                </a>
+      <section id="experience">
+        <h2 className="reveal" data-from="l">
+          Work <span className="g">experience</span>
+        </h2>
+        <div className="box timeline">
+          {jobs.map(([d, c, r, t], i) => (
+            <article key={c} className="reveal" data-from={i % 2 ? "r" : "l"}>
+              <time>{d}</time>
+              <div>
+                <h3>{c}</h3>
+                <strong>{r}</strong>
+                <p>{t}</p>
               </div>
-            </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="education">
+        <h2 className="reveal" data-from="r">
+          Education &amp; <span className="g">certifications</span>
+        </h2>
+        <div className="grid2">
+          <div className="box reveal" data-from="l">
+            <h4>Education</h4>
+            <h3>Gandhi Engineering College</h3>
+            <strong>B.Tech, Computer Science &amp; Engineering</strong>
+            <p>2022 – 2026 · Bhubaneswar</p>
+            <ul className="edu">
+              <li>Senior Secondary (XII), CHSE Board</li>
+              <li>Secondary (X), BSE Odisha</li>
+            </ul>
+          </div>
+          <div className="box reveal" data-from="r">
+            <h4>Certifications &amp; awards</h4>
+            <ul className="edu big">
+              <li>
+                Full Stack Web Development (MERN Stack)
+                <small>Apna College</small>
+              </li>
+              <li>
+                Data Structures &amp; Algorithms in Java
+                <small>Apna College</small>
+              </li>
+              <li>
+                Human-AI Collaboration, Winner<small>College TechFest</small>
+              </li>
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="footer">
-        <div className="footer-content">
-          <p className="footer-text">
-            © 2026 Priyadarshi Pranaya Rout. All rights reserved.
-          </p>
-          <div className="footer-links">
-            <a
-              href="https://github.com/Pranayarout"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-icon"
-            >
-              <Github size={20} />
-            </a>
-            <a
-              href="https://linkedin.com/in/priyadarshi-pranaya-rout-04b7082a0"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-icon"
-            >
-              <Linkedin size={20} />
-            </a>
-            <a
-              href="mailto:priyadarshi.pranaya.rout@gmail.com"
-              className="footer-icon"
-            >
-              <Mail size={20} />
-            </a>
-          </div>
+      <section id="contact" className="box contact reveal" data-from="u">
+        <h2>
+          Let’s build something <span className="g">together</span>
+        </h2>
+        <div className="actions">
+          <a href={`mailto:${EMAIL}`} className="btn grad glow">
+            {EMAIL} <ArrowUpRight size={16} />
+          </a>
+          <a
+            href="https://wa.me/917894843957"
+            target="_blank"
+            rel="noreferrer"
+            className="btn ghost"
+          >
+            <SiWhatsapp size={16} color="#25d366" />
+            +91 78948 43957
+          </a>
+          <a
+            href="/resume.pdf"
+            download="Priyadarshi_Pranaya_Rout_Resume.pdf"
+            className="btn ghost"
+          >
+            <Download size={16} />
+            Download resume
+          </a>
         </div>
-      </footer>
+      </section>
+      <footer>© 2026 Priyadarshi Pranaya Rout · Bhubaneswar, Odisha</footer>
     </div>
   );
 }

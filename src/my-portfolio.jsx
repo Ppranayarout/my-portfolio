@@ -5,6 +5,7 @@ import {
   Mail,
   ArrowUpRight,
   MapPin,
+  Database,
   Download,
 } from "lucide-react";
 import {
@@ -12,7 +13,12 @@ import {
   SiJavascript,
   SiTypescript,
   SiNodedotjs,
+  SiExpress,
   SiMongodb,
+  SiTailwindcss,
+  SiHtml5,
+  SiGit,
+  SiPostman,
   SiAngular,
   SiWhatsapp,
 } from "react-icons/si";
@@ -105,6 +111,24 @@ const more = [
     "JavaScript",
     "instagram-login-react",
   ],
+];
+
+const stack = [
+  ["React", SiReact, "#61dafb", 90],
+  ["Angular", SiAngular, "#dd0031", 80],
+  ["JavaScript", SiJavascript, "#f7df1e", 92],
+  ["TypeScript", SiTypescript, "#3178c6", 70],
+  ["Node.js", SiNodedotjs, "#68a063", 76],
+  ["Express", SiExpress, "#ffffff", 74],
+  ["MongoDB", SiMongodb, "#47a248", 72],
+  ["SQL", Database, "#7fe8e4", 70],
+  ["Tailwind", SiTailwindcss, "#38bdf8", 80],
+  ["HTML / CSS", SiHtml5, "#e44d26", 90],
+];
+const tools = [
+  [SiGit, "Git"],
+  [Github, "GitHub"],
+  [SiPostman, "Postman"],
 ];
 
 const chips = [
@@ -279,6 +303,27 @@ export default function Portfolio() {
         </header>
 
         <section className="bento">
+          <div id="stack" className="box">
+            <h4>Core tech stack &amp; ecosystem</h4>
+            <div className="tiles">
+              {stack.map(([n, I, c, v]) => (
+                <div key={n} className="tile">
+                  <I size={24} color={c} />
+                  {n}
+                  <i style={{ "--v": v + "%" }} />
+                </div>
+              ))}
+            </div>
+            <p className="tools">
+              {tools.map(([I, n]) => (
+                <span key={n}>
+                  <I size={14} />
+                  {n}
+                </span>
+              ))}
+              <span>REST APIs</span>
+            </p>
+          </div>
           <div className="box">
             <h4>Contributions &amp; impact</h4>
             <dl className="stats">
